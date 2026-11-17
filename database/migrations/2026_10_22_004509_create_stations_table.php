@@ -7,8 +7,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Station extends Model
 {
-    protected $fillable = ['station_name'];
+    protected $fillable = [
+        'station_name',
+        'location',
+    ];
 
+    // Trips that start at this station
     public function startingTrips(): HasMany
     {
         return $this->hasMany(
@@ -17,6 +21,7 @@ class Station extends Model
         );
     }
 
+    // Trips that end at this station
     public function endingTrips(): HasMany
     {
         return $this->hasMany(
@@ -25,3 +30,4 @@ class Station extends Model
         );
     }
 }
+
