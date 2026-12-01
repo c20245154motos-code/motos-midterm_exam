@@ -9,7 +9,7 @@ class UserCard extends Model
 {
     protected $fillable = [
         'card_id',
-        'user_name',
+        'user_id',
         'balance',
     ];
 

@@ -1,49 +1,46 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+namespace App\Service;
 
-return new class extends Migration
+use App\Models\UserCard;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Validation\ValidationException;
+
+class UserCardService
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
+    /** @return Collection<int, UserCard> */
+    public function all(): Collection
     {
-        Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
-            $table->timestamps();
-        });
-
-        Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
-            $table->string('token');
-            $table->timestamp('created_at')->nullable();
-        });
-
-        Schema::create('sessions', function (Blueprint $table) {
-            $table->string('id')->primary();
-            $table->foreignId('user_id')->nullable()->index();
-            $table->string('ip_address', 45)->nullable();
-            $table->text('user_agent')->nullable();
-            $table->longText('payload');
-            $table->integer('last_activity')->index();
-        });
+        return UserCard::query()->latest()->get();
     }
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
+    public function find(UserCard $userCard): UserCard
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
-        Schema::dropIfExists('sessions');
+        return $userCard->load('trips');
     }
-};
+
+    /** @param array{card_id: string, user_id?: int|null, balance: numeric-string|int|float} $data */
+    public function create(array $data): UserCard
+    {
+        return UserCard::query()->create($data);
+    }
+
+    /** @param array{card_id?: string, user_id?: int|null, balance?: numeric-string|int|float} $data */
+    public function update(UserCard $userCard, array $data): UserCard
+    {
+        $userCard->update($data);
+
+        return $userCard->refresh();
+    }
+
+    public function delete(UserCard $userCard): void
+    {
+        if ($userCard->trips()->whereNull('end_time')->exists()) {
+            throw ValidationException::withMessages([
+                'card' => 'A card with an active trip cannot be deleted.',
+            ]);
+        }
+
+        $userCard->delete();
+    }
+}

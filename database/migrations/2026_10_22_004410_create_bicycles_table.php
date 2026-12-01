@@ -1,25 +1,24 @@
 <?php
 
-namespace App\Models;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-
-class Bicycle extends Model
+return new class extends Migration
 {
-    protected $fillable = [
-        'bike_code',
-        'status',
-    ];
-
-    public function trips(): HasMany
+    public function up(): void
     {
-        return $this->hasMany(BikeTrip::class);
+        Schema::create('bicycles', function (Blueprint $table) {
+            $table->id();
+            $table->string('bike_code')->unique();
+            $table->string('status')->default('available');
+            $table->timestamps();
+        });
     }
 
-    public function setBikeCodeAttribute($value): void
+    public function down(): void
     {
-        $this->attributes['bike_code'] = strtoupper(trim($value));
+        Schema::dropIfExists('bicycles');
     }
-}
+};
 

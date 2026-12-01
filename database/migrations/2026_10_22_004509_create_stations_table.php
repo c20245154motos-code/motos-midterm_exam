@@ -1,33 +1,23 @@
 <?php
 
-namespace App\Models;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-
-class Station extends Model
+return new class extends Migration
 {
-    protected $fillable = [
-        'station_name',
-        'location',
-    ];
-
-    // Trips that start at this station
-    public function startingTrips(): HasMany
+    public function up(): void
     {
-        return $this->hasMany(
-            BikeTrip::class,
-            'start_station_id'
-        );
+        Schema::create('stations', function (Blueprint $table) {
+            $table->id();
+            $table->string('station_name');
+            $table->string('location');
+            $table->timestamps();
+        });
     }
 
-    // Trips that end at this station
-    public function endingTrips(): HasMany
+    public function down(): void
     {
-        return $this->hasMany(
-            BikeTrip::class,
-            'end_station_id'
-        );
+        Schema::dropIfExists('stations');
     }
-}
-
+};

@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Station extends Model
 {
     protected $fillable = [
-        'name',
+        'station_name',
+        'location',
     ];
 
     public function departureTrips(): HasMany

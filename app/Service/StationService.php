@@ -1,35 +1,49 @@
 <?php
 
-namespace App\Models;
+namespace App\Service;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use App\Models\Station;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Validation\ValidationException;
 
-class Station extends Model
+class StationService
 {
-    protected $fillable = [
-        'station_name',
-        'location',
-    ];
-
-    // Trips that start at this station
-    public function startingTrips(): HasMany
+    /** @return Collection<int, Station> */
+    public function all(): Collection
     {
-        return $this->hasMany(
-            BikeTrip::class,
-            'start_station_id'
-        );
+        return Station::query()
+            ->withCount(['departureTrips', 'arrivalTrips'])
+            ->orderBy('station_name')
+            ->get();
     }
 
-    // Trips that end at this station
-    public function endingTrips(): HasMany
+    public function find(Station $station): Station
     {
-        return $this->hasMany(
-            BikeTrip::class,
-            'end_station_id'
-        );
+        return $station->load(['departureTrips', 'arrivalTrips']);
+    }
+
+    /** @param array{station_name: string, location: string} $data */
+    public function create(array $data): Station
+    {
+        return Station::query()->create($data);
+    }
+
+    /** @param array{station_name?: string, location?: string} $data */
+    public function update(Station $station, array $data): Station
+    {
+        $station->update($data);
+
+        return $station->refresh();
+    }
+
+    public function delete(Station $station): void
+    {
+        if ($station->departureTrips()->exists() || $station->arrivalTrips()->exists()) {
+            throw ValidationException::withMessages([
+                'station' => 'A station with trip history cannot be deleted.',
+            ]);
+        }
+
+        $station->delete();
     }
 }
-
-
-

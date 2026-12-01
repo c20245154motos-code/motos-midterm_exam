@@ -6,11 +6,26 @@ use App\Models\Bicycle;
 use App\Models\BikeTrip;
 use App\Models\Station;
 use App\Models\UserCard;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class BikeTripService
 {
+    /** @return Collection<int, BikeTrip> */
+    public function all(): Collection
+    {
+        return BikeTrip::query()
+            ->with(['bicycle', 'userCard', 'startStation', 'endStation'])
+            ->latest('start_time')
+            ->get();
+    }
+
+    public function find(BikeTrip $trip): BikeTrip
+    {
+        return $trip->load(['bicycle', 'userCard', 'startStation', 'endStation']);
+    }
+
     public function startTrip(
         UserCard $userCard,
         Bicycle $bicycle,
@@ -102,5 +117,16 @@ class BikeTripService
 
             return $lockedTrip->refresh();
         });
+    }
+
+    public function delete(BikeTrip $trip): void
+    {
+        if ($trip->end_time === null) {
+            throw ValidationException::withMessages([
+                'trip' => 'An active trip cannot be deleted.',
+            ]);
+        }
+
+        $trip->delete();
     }
 }

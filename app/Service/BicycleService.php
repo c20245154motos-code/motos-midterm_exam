@@ -9,6 +9,17 @@ use Illuminate\Validation\ValidationException;
 
 class BicycleService
 {
+    /** @return Collection<int, Bicycle> */
+    public function all(): Collection
+    {
+        return Bicycle::query()->latest()->get();
+    }
+
+    public function find(Bicycle $bicycle): Bicycle
+    {
+        return $bicycle->load('trips');
+    }
+
     public function register(string $bikeCode): Bicycle
     {
         if (trim($bikeCode) === '') {
@@ -47,5 +58,31 @@ class BicycleService
 
             return $lockedBicycle->refresh();
         });
+    }
+
+    /** @param array{bike_code?: string, status?: string} $data */
+    public function update(Bicycle $bicycle, array $data): Bicycle
+    {
+        if (isset($data['status']) && $data['status'] === 'available') {
+            $bicycle = $this->markAvailable($bicycle);
+            unset($data['status']);
+        }
+
+        if ($data !== []) {
+            $bicycle->update($data);
+        }
+
+        return $bicycle->refresh();
+    }
+
+    public function delete(Bicycle $bicycle): void
+    {
+        if ($bicycle->trips()->whereNull('end_time')->exists()) {
+            throw ValidationException::withMessages([
+                'bicycle' => 'An active bicycle cannot be deleted.',
+            ]);
+        }
+
+        $bicycle->delete();
     }
 }

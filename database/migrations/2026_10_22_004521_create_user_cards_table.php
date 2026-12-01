@@ -1,38 +1,24 @@
 <?php
 
-namespace App\Models;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-
-class UserCard extends Model
+return new class extends Migration
 {
-    protected $fillable = [
-        'user_id',
-        'card_id',
-        'balance',
-    ];
-
-    protected function casts(): array
+    public function up(): void
     {
-        return [
-            'balance' => 'decimal:2',
-        ];
+        Schema::create('user_cards', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('card_id')->unique();
+            $table->decimal('balance', 8, 2)->default(0);
+            $table->timestamps();
+        });
     }
 
-    public function setCardIdAttribute($value): void
+    public function down(): void
     {
-        $this->attributes['card_id'] = strtoupper(trim($value));
+        Schema::dropIfExists('user_cards');
     }
-
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    public function trips(): HasMany
-    {
-        return $this->hasMany(BikeTrip::class);
-    }
-}
+};
