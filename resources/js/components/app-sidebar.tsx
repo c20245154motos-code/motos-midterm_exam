@@ -1,30 +1,39 @@
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import { type NavItem } from '@/types';
+import { type NavGroup } from '@/types';
 import { Link } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid } from 'lucide-react';
+import { Bike, ChartNoAxesColumn, Clock3, CreditCard, Info, LayoutGrid, MapPin, Route, Server } from 'lucide-react';
 import AppLogo from './app-logo';
 
-const mainNavItems: NavItem[] = [
+const mainNavGroups: NavGroup[] = [
     {
-        title: 'Dashboard',
-        url: '/dashboard',
-        icon: LayoutGrid,
-    },
-];
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        url: 'https://github.com/laravel/react-starter-kit',
-        icon: Folder,
+        title: 'Overview',
+        items: [
+            {
+                title: 'Dashboard',
+                url: '/dashboard#overview',
+                icon: LayoutGrid,
+            },
+        ],
     },
     {
-        title: 'Documentation',
-        url: 'https://laravel.com/docs/starter-kits',
-        icon: BookOpen,
+        title: 'Manage',
+        items: [
+            { title: 'Bicycles', url: '/dashboard#bicycles', icon: Bike },
+            { title: 'Stations', url: '/dashboard#stations', icon: MapPin },
+            { title: 'User Cards', url: '/dashboard#user-cards', icon: CreditCard },
+            { title: 'Bike Trips', url: '/dashboard#bike-trips', icon: Route },
+        ],
+    },
+    {
+        title: 'Insights',
+        items: [
+            { title: 'Recent Trips', url: '/dashboard#recent-trips', icon: Clock3 },
+            { title: 'Availability', url: '/dashboard#availability', icon: ChartNoAxesColumn },
+            { title: 'Laravel Services', url: '/dashboard#services', icon: Server },
+            { title: 'System Info', url: '/dashboard#system-info', icon: Info },
+        ],
     },
 ];
 
@@ -44,11 +53,10 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain groups={mainNavGroups} />
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
